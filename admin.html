@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToolPe - Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+    <!-- Load Firebase Compat Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+
+<body class="admin-body">
+
+    <!-- Admin Login Overlay -->
+    <div id="adminLoginOverlay" class="admin-login-overlay">
+        <div class="glass-card login-card">
+            <h2><i class="fa-solid fa-lock text-primary"></i> Admin Access</h2>
+            <p>Login to manage your marketplace</p>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>Admin Email</label>
+                    <input type="email" id="adminEmail" placeholder="admin@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="adminPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Login to Dashboard</button>
+                <p id="loginError" class="error-msg"></p>
+                <div class="demo-creds">
+                    <small>Default Demo: admin@test.com / admin123</small>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Wrapper -->
+    <div id="adminContainer" class="admin-wrapper" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar glass-card">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <i class="fa-solid fa-cube text-primary"></i> ToolPe<span>Admin</span>
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li><a href="#" class="active" data-view="dashboard"><i class="fa-solid fa-chart-pie"></i>
+                            Dashboard</a></li>
+                    <li><a href="#" data-view="products"><i class="fa-solid fa-box-open"></i> Products</a></li>
+                    <li><a href="#" data-view="orders"><i class="fa-solid fa-cart-shopping"></i> Orders</a></li>
+                    <li><a href="#" data-view="settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="adminLogoutBtn" class="btn btn-outline w-100"><i class="fa-solid fa-right-from-bracket"></i>
+                    Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-content">
+            <header class="admin-header glass-card">
+                <div class="header-left">
+                    <button id="sidebarToggle" class="icon-btn d-lg-none"><i class="fa-solid fa-bars"></i></button>
+                    <h2 id="viewTitle">Dashboard Overview</h2>
+                </div>
+                <div class="header-right">
+                    <div class="admin-profile">
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=6C63FF&color=fff" alt="Admin">
+                        <span>Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-body">
+
+                <!-- View: Dashboard -->
+                <div id="view-dashboard" class="view-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon bg-primary-light"><i class="fa-solid fa-users text-primary"></i></div>
+                            <div class="stat-info">
+                                <h3>Total Visitors</h3>
+                                <p id="statVisitors">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon bg-accent-light"><i class="fa-solid fa-cart-shopping text-accent"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Orders</h3>
+                                <p id="statOrders">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon bg-warning-light"><i class="fa-solid fa-wallet text-warning"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Revenue</h3>
+                                <p id="statRevenue">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-section glass-card">
+                        <div class="section-header-row">
+                            <h3>Recent Orders</h3>
+                            <a href="#" class="btn btn-secondary btn-sm" onclick="switchAdminView('orders')">View
+                                All</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Product</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrdersTbody">
+                                    <tr>
+                                        <td colspan="6" class="text-center">Loading orders...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Products -->
+                <div id="view-products" class="view-section">
+                    <div class="section-header-row glass-card p-3 mb-3">
+                        <div class="search-wrap">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="searchProducts" placeholder="Search products...">
+                        </div>
+                        <button class="btn btn-primary" onclick="openProductModal()"><i class="fa-solid fa-plus"></i>
+                            Add Product</button>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="table-responsive">
+                            <table class="admin-table" id="productsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTbody">
+                                    <tr>
+                                        <td colspan="5" class="text-center">Loading products...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Orders -->
+                <div id="view-orders" class="view-section">
+                    <div class="glass-card">
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer Email</th>
+                                        <th>Product</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allOrdersTbody">
+                                    <tr>
+                                        <td colspan="7" class="text-center">Loading orders...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-backdrop" onclick="closeAdminModal('productModal')"></div>
+        <div class="modal-content glass-card slide-up">
+            <button class="close-modal" onclick="closeAdminModal('productModal')"><i
+                    class="fa-solid fa-xmark"></i></button>
+            <h3 id="productModalTitle">Add New Product</h3>
+            <form id="productForm" class="mt-3">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="pName" required placeholder="e.g. Canva Pro Lifetime">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="pCategory" class="admin-select" required>
+                        <option value="software">Software Subscription</option>
+                        <option value="digital">Digital Products</option>
+                        <option value="theme">WP Themes & Plugins</option>
+                        <option value="tools">Premium Bundles</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" step="0.01" id="pPrice" required placeholder="29.99">
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" id="pImage" required placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label>Badge (Optional)</label>
+                    <input type="text" id="pBadge" placeholder="e.g. Hot, -50%, Best Seller">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-2">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shared Toast -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modern Digital Products Marketplace similar to ToolsPe">
+    <title>ToolPe - Digital Products & Software</title>
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Load Firebase Compat Scripts (Works locally without server) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loader" class="loader-wrapper">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header id="header" class="header">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <i class="fa-solid fa-cube text-primary"></i> Tool<span>Pe</span>
+            </a>
+
+            <div class="search-bar">
+                <input type="text" placeholder="Search digital products..." id="searchInput">
+                <button aria-label="Search"><i class="fa-solid fa-search"></i></button>
+            </div>
+
+            <nav class="nav-links">
+                <ul class="nav-menu">
+                    <li><a href="#" class="active">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#products">Categories <i class="fa-solid fa-chevron-down"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#" class="cat-link" data-cat="software">Software Subscription</a></li>
+                            <li><a href="#" class="cat-link" data-cat="digital">Digital Products</a></li>
+                            <li><a href="#" class="cat-link" data-cat="theme">WP Themes & Plugins</a></li>
+                            <li><a href="#" class="cat-link" data-cat="tools">Premium Bundles</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#features">Why Us</a></li>
+                    <li><a href="admin.html" target="_blank" class="text-accent"><i
+                                class="fa-solid fa-shield-halved"></i> Admin</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <button id="themeToggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-sun light-icon"></i>
+                    <i class="fa-solid fa-moon dark-icon"></i>
+                </button>
+                <div class="cart-container">
+                    <button class="icon-btn" aria-label="Cart" onclick="openModal('cartModal')">
+                        <i class="fa-solid fa-shopping-cart"></i>
+                        <span id="cartCount" class="cart-badge">0</span>
+                    </button>
+                </div>
+                <button class="btn btn-outline login-btn" onclick="openModal('authModal')">Login</button>
+                <button class="hamburger" id="mobileMenuBtn" aria-label="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero slide-up">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <span class="badge badge-accent fade-in">🔥 India's Best Trusted Seller</span>
+                    <h1 class="headline fade-in delay-1">Premium Software & <span class="text-gradient">Digital
+                            Products</span></h1>
+                    <p class="subheadline fade-in delay-2">Get Canva Pro, ChatGPT Plus, Envato Elements, WP Themes & 40+
+                        Premium Tools Bundle at heavy discounts. Instant Access with 24/7 Support.</p>
+                    <div class="hero-cta fade-in delay-3">
+                        <a href="#products" class="btn btn-primary btn-lg shadow-primary">Buy Now</a>
+                        <a href="#products" class="btn btn-secondary btn-lg">View All Products</a>
+                    </div>
+                </div>
+                <!-- Hero Graphic -->
+                <div class="hero-graphic fade-in delay-2">
+                    <div class="glass-shape shape-1"></div>
+                    <div class="glass-shape shape-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trust Badges Section -->
+        <section class="trust-badges fade-in delay-2">
+            <div class="container">
+                <p class="trust-title">Secure Payments & Guaranteed Delivery</p>
+                <div class="badges-flex">
+                    <i class="fa-brands fa-cc-visa"></i>
+                    <i class="fa-brands fa-cc-mastercard"></i>
+                    <i class="fa-brands fa-cc-paypal"></i>
+                    <i class="fa-brands fa-cc-stripe"></i>
+                    <div style="font-size: 1.5rem; display:flex; align-items:center; gap:5px; font-weight:700;"><i
+                            class="fa-solid fa-shield-check text-accent"></i> UPI</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Grid Section (Dynamic) -->
+        <section id="products" class="products section">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2>Our Premium Collection</h2>
+                    <p>Instant Access • Lifetime Updates • 24/7 Support</p>
+                </div>
+
+                <div class="product-filters">
+                    <button class="filter-btn active" data-filter="all">All Products</button>
+                    <button class="filter-btn" data-filter="software">Software Subs</button>
+                    <button class="filter-btn" data-filter="digital">Digital Assets</button>
+                    <button class="filter-btn" data-filter="theme">WP Themes</button>
+                    <button class="filter-btn" data-filter="tools">Premium Bundles</button>
+                </div>
+
+                <div class="product-grid" id="productGrid">
+                    <!-- Products will be dynamically populated here from Firebase/Mock DB -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Choose Us -->
+        <section id="features" class="features section bg-wrapper">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2>Why Buy From Us</h2>
+                    <p>Thousands of satisfied customers value our unbeatable service</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card glass-card fade-in">
+                        <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+                        <h3>Instant Delivery</h3>
+                        <p>Purchased tools and subscriptions are delivered automatically to your email immediately after
+                            payment.</p>
+                    </div>
+                    <div class="feature-card glass-card fade-in delay-1">
+                        <div class="feature-icon"><i class="fa-solid fa-tags"></i></div>
+                        <h3>Heavy Discounts</h3>
+                        <p>Up to 90% off on premium subscriptions like Canva, Envato, and ChatGPT Plus compared to
+                            official rates.</p>
+                    </div>
+                    <div class="feature-card glass-card fade-in delay-2">
+                        <div class="feature-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                        <h3>24/7 Support</h3>
+                        <p>We provide continuous technical support via WhatsApp to resolve any access or installation
+                            issues.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="faq section">
+            <div class="container faq-container">
+                <div class="section-header text-center">
+                    <h2>Frequently Asked Questions</h2>
+                </div>
+                <div class="accordion">
+                    <div class="accordion-item glass-card">
+                        <button class="accordion-header">
+                            <span>How will I receive the product?</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <p>After successful payment, you will instantly receive an email with login credentials,
+                                license keys, or download links depending on the product type.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item glass-card">
+                        <button class="accordion-header">
+                            <span>Are these subscriptions genuine?</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <p>Yes! We provide 100% genuine and original access. For products like Canva Pro or Office
+                                365, we upgrade your own personal email ID securely.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item glass-card">
+                        <button class="accordion-header">
+                            <span>Is there a refund policy?</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <p>We offer a replacement guarantee if the tools stop working during your subscription
+                                period. If we cannot resolve it, we offer prorated refunds.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <i class="fa-solid fa-cube text-primary"></i> Tool<span>Pe</span>
+                    </a>
+                    <p>India's Best Trusted Seller for Digital Products, Software Subscriptions, and WordPress Assets.
+                    </p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Categories</h4>
+                    <ul>
+                        <li><a href="#">Software Subscription</a></li>
+                        <li><a href="#">Digital Products</a></li>
+                        <li><a href="#">WP Themes & Plugins</a></li>
+                        <li><a href="#">Tools Bundles</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact Support</a></li>
+                        <li><a href="#">My Account</a></li>
+                        <li><a href="#">Track Order</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Terms and Conditions</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 ToolPe. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollTopBtn" class="scroll-top-btn shadow-primary" aria-label="Scroll to top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Modals -->
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal">
+        <div class="modal-backdrop" onclick="closeModal('cartModal')"></div>
+        <div class="modal-content glass-card slide-up">
+            <button class="close-modal" onclick="closeModal('cartModal')"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-cart-shopping"></i> Your Cart</h3>
+            <div id="cartItemsList" style="max-height: 300px; overflow-y: auto;">
+                <p class="text-center text-muted py-4">Your cart is empty.</p>
+            </div>
+            <div class="border-top mt-3 pt-3"
+                style="border-top: 1px solid var(--border-color); margin-top:1rem; padding-top:1rem;">
+                <div class="d-flex justify-content-between mb-3"
+                    style="display:flex; justify-content:space-between; margin-bottom:1rem; font-weight:bold;">
+                    <span>Total:</span>
+                    <span id="cartTotalPrice">$0.00</span>
+                </div>
+                <!-- Checkout directly mocks to Admin panel -->
+                <button class="btn btn-primary w-100" id="checkoutBtn" onclick="processCheckout()">Mock Checkout
+                    (Creates Order in Admin DB)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Signup Modal (Unchanged) -->
+    <div id="authModal" class="modal">
+        <div class="modal-backdrop" onclick="closeModal('authModal')"></div>
+        <div class="modal-content glass-card slide-up">
+            <button class="close-modal" onclick="closeModal('authModal')"><i class="fa-solid fa-xmark"></i></button>
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                    <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+                </div>
+                <form id="loginForm" class="auth-form active"
+                    onsubmit="event.preventDefault(); showToast('Logged in successfully!', 'success'); closeModal('authModal');">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+                <form id="signupForm" class="auth-form"
+                    onsubmit="event.preventDefault(); showToast('Account created!', 'success'); closeModal('authModal');">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" placeholder="Create a password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- JavaScript Base -->
+    <script src="script.js"></script>
+</body>
+
+</html>
